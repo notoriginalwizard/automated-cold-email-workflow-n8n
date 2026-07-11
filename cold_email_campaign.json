@@ -1,0 +1,183 @@
+{
+  "name": "Cold Email Campaign Runner",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "11111111-1111-1111-1111-111111111111",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        220,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": ""
+        },
+        "options": {}
+      },
+      "id": "22222222-2222-2222-2222-222222222222",
+      "name": "Get leads (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        460,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "33333333-3333-3333-3333-333333333333",
+      "name": "Loop over leads",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        720,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@yourdomain.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "=A quick idea for {{ $json.company }}",
+        "emailFormat": "text",
+        "text": "=Hi {{ $json.name }},\n\nI came across {{ $json.company }} ({{ $json.website }}) and had a quick thought.\n\nWe build AI chat assistants for websites that answer common customer questions instantly and pass the tricky ones to a real person. For a site like yours it can mean fewer missed enquiries and less time answering the same questions.\n\n{{ $json.note }}\n\nIf it is useful, I am happy to show you a short example built around your site, no obligation. Would that be worth a quick look?\n\nBest,\nYour Name\nYour Company\n\nIf you would rather not hear from me, just reply with 'no thanks' and I will not follow up.",
+        "options": {
+          "appendN8nAttribution": false
+        }
+      },
+      "id": "44444444-4444-4444-4444-444444444444",
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        980,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 45,
+        "unit": "seconds"
+      },
+      "id": "55555555-5555-5555-5555-555555555555",
+      "name": "Wait between sends",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        480
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "66666666-6666-6666-6666-666666666666",
+      "name": "Done",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Cold Email Campaign Runner\n\n**Before running:**\n1. Google Sheet needs columns: name, email, company, website, note\n2. Open 'Get leads' and select your Google account + the sheet\n3. Open 'Send email', add SMTP credential: get host/port from your email provider's documentation\n4. Update 'From Email' to match the account you're sending from\n5. Update the email signature with your name and company\n6. TEST FIRST: put your own email in the sheet before running on real leads\n\nThe Wait node (45s) prevents spam filters. Do not remove it.\n\nSee README.md for full setup instructions.",
+        "height": 320,
+        "width": 380
+      },
+      "id": "77777777-7777-7777-7777-777777777777",
+      "name": "Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        60
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Get leads (Google Sheets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get leads (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop over leads": {
+      "main": [
+        [
+          {
+            "node": "Done",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Wait between sends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait between sends": {
+      "main": [
+        [
+          {
+            "node": "Loop over leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
